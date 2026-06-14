@@ -1,0 +1,222 @@
+<style>
+/* ===== SHOES CONVERTER V2 (ELementor Safe) ===== */
+#sc-shoes-converter {
+  max-width: 520px;
+  width: 100%;
+  margin: 20px auto;
+  padding: 20px;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  font-family: Arial, sans-serif;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+#sc-shoes-converter h2 {
+  text-align: center;
+  margin-bottom: 15px;
+  font-size: 22px;
+}
+
+.sc-row {
+  display: flex;
+  gap: 10px;
+}
+
+.sc-col {
+  flex: 1;
+}
+
+#sc-shoes-converter label {
+  display: block;
+  margin: 8px 0 5px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+#sc-shoes-converter input,
+#sc-shoes-converter select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+}
+
+#sc-shoes-converter button {
+  width: 100%;
+  padding: 12px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  margin-top: 10px;
+}
+
+#sc-shoes-converter button:hover {
+  background: #1e4fd1;
+}
+
+.sc-btn-row {
+  display: flex;
+  gap: 10px;
+}
+
+.sc-btn-row button {
+  flex: 1;
+  background: #4b5563;
+}
+
+.sc-btn-row button:hover {
+  background: #374151;
+}
+
+#sc-result {
+  margin-top: 15px;
+  padding: 12px;
+  background: #f9fafb;
+  border: 1px dashed #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .sc-row {
+    flex-direction: column;
+  }
+}
+</style>
+
+<div id="sc-shoes-converter">
+  <h2>Shoes Size Converter</h2>
+
+  <div class="sc-row">
+    <div class="sc-col">
+      <label>System</label>
+      <select id="sc-system">
+        <option value="US">US</option>
+        <option value="EU">EU</option>
+        <option value="UK">UK</option>
+      </select>
+    </div>
+
+    <div class="sc-col">
+      <label>Width</label>
+      <select id="sc-width">
+        <option value="N">Narrow</option>
+        <option value="R" selected>Regular</option>
+        <option value="W">Wide</option>
+      </select>
+    </div>
+  </div>
+
+  <label>Enter Shoe Size</label>
+  <input type="number" id="sc-size" placeholder="e.g. 8.5" step="0.5">
+
+  <label>Foot Length (cm) (Optional for better accuracy)</label>
+  <input type="number" id="sc-foot" placeholder="e.g. 26">
+
+  <div class="sc-btn-row">
+    <button onclick="scConvert()">Convert</button>
+    <button onclick="scReset()">Reset</button>
+  </div>
+
+  <button onclick="scCopy()">Copy Result</button>
+
+  <div id="sc-result"></div>
+</div>
+
+<script>
+(function () {
+
+  function convertLogic(system, size) {
+    let us, eu, uk;
+
+    if (system === "US") {
+      us = size;
+      eu = Math.round((size + 33));
+      uk = +(size - 1).toFixed(1);
+    }
+
+    if (system === "EU") {
+      eu = size;
+      us = +(size - 33).toFixed(1);
+      uk = +(size - 34).toFixed(1);
+    }
+
+    if (system === "UK") {
+      uk = size;
+      us = +(size + 1).toFixed(1);
+      eu = Math.round(size + 34);
+    }
+
+    return { us, eu, uk };
+  }
+
+  window.scConvert = function () {
+    let system = document.getElementById("sc-system").value;
+    let size = parseFloat(document.getElementById("sc-size").value);
+    let foot = parseFloat(document.getElementById("sc-foot").value);
+    let width = document.getElementById("sc-width").value;
+
+    let resultBox = document.getElementById("sc-result");
+
+    if (isNaN(size) || size <= 0) {
+      resultBox.innerHTML = "❌ Please enter a valid shoe size.";
+      return;
+    }
+
+    let result = convertLogic(system, size);
+
+    // Foot length adjustment (simple estimation)
+    let footNote = "";
+    if (!isNaN(foot) && foot > 0) {
+      let approxEU = Math.round(foot * 1.5);
+      footNote = "<br>📏 Based on foot length, approx EU: " + approxEU;
+    }
+
+    // Width info
+    let widthText = "";
+    if (width === "N") widthText = "Narrow Fit";
+    if (width === "R") widthText = "Regular Fit";
+    if (width === "W") widthText = "Wide Fit";
+
+    resultBox.innerHTML =
+      "👟 US Size: " + result.us +
+      "<br>🇪🇺 EU Size: " + result.eu +
+      "<br>🇬🇧 UK Size: " + result.uk +
+      "<br>📦 Width: " + widthText +
+      footNote;
+  };
+
+  window.scReset = function () {
+    document.getElementById("sc-size").value = "";
+    document.getElementById("sc-foot").value = "";
+    document.getElementById("sc-result").innerHTML = "";
+  };
+
+  window.scCopy = function () {
+    let text = document.getElementById("sc-result").innerText;
+    if (!text) return;
+
+    navigator.clipboard.writeText(text);
+    alert("Result copied!");
+  };
+
+  // Live auto convert
+  document.addEventListener("input", function (e) {
+    if (
+      e.target.id === "sc-size" ||
+      e.target.id === "sc-foot" ||
+      e.target.id === "sc-system" ||
+      e.target.id === "sc-width"
+    ) {
+      scConvert();
+    }
+  });
+
+})();
+</script>
